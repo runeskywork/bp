@@ -7,67 +7,72 @@ const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
 :root{--bg:#000;--panel:#0d1626;--line:#1b2638;--row:#18233a;--txt:#fff;--sub:#c5ccd8;--mute:#8a93a3;--accent:#1e88e5;--up:#ff5252;--down:#4aa3ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:'Noto Sans KR',sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
-header{max-width:1900px;margin:0 auto;padding:22px 32px 0}
-h1{margin:0;font-size:44px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
-.sub{color:var(--mute);font-size:14px;margin:4px 0 18px}
-.tabrow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1a1f29;padding-bottom:16px}
-nav{display:flex;gap:8px}
-nav button{background:none;border:0;color:#e6e9ee;font:700 15px 'Noto Sans KR',sans-serif;padding:8px 18px;border-radius:20px;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Noto Sans KR',sans-serif;font-size:12px;-webkit-font-smoothing:antialiased}
+header{max-width:1270px;margin:0 auto;padding:32px 22px 0}
+h1{margin:0;font-size:30px;font-weight:900;letter-spacing:-.4px;line-height:1.15}
+.sub{color:var(--mute);font-size:12px;margin:3px 0 12px}
+.tabrow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1a1f29;padding-bottom:11px}
+nav{display:flex;gap:6px}
+nav button{background:none;border:0;color:#e6e9ee;font:700 13px 'Noto Sans KR',sans-serif;padding:6px 14px;border-radius:16px;cursor:pointer}
 nav button:hover{background:#101826}
 nav button.on{background:var(--accent);color:#fff}
-.stampTop{color:var(--mute);font-size:12px}
-main{max-width:1900px;margin:0 auto;padding:22px 32px 40px}
+.stampTop{color:var(--mute);font-size:11px}
+main{max-width:1270px;margin:0 auto;padding:15px 22px 28px}
 .hidden{display:none!important}
-.center{text-align:center;padding:120px 0;color:var(--sub);font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-.sec{font-size:15px;font-weight:900;margin:22px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+.center{text-align:center;padding:80px 0;color:var(--sub);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.sec{font-size:13px;font-weight:900;margin:15px 0 7px;padding-left:8px;border-left:3px solid var(--accent)}
 .sec:first-child{margin-top:0}
-.sec span{color:var(--mute);font-size:12px;font-weight:400;margin-left:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.sec span{color:var(--mute);font-size:11px;font-weight:400;margin-left:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .card.wide{grid-column:1/-1}
-.hd{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:14px;font-weight:900;letter-spacing:.5px;color:#fff}
-.hd svg{width:17px;height:17px;flex:none}
-.hd span{margin-left:auto;font-size:12px;font-weight:400;letter-spacing:0;opacity:.9}
+.hd{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:12px;font-weight:900;letter-spacing:.4px;color:#fff}
+.hd svg{width:13px;height:13px;flex:none}
+.hd span{margin-left:auto;font-size:11px;font-weight:400;letter-spacing:0;opacity:.9}
 .bl{background:linear-gradient(90deg,#1565c0,#1e88e5)}
 .or{background:linear-gradient(90deg,#a85a1c,#cf8a30)}
 .pu{background:linear-gradient(90deg,#5038c8,#7458d8)}
 .tl{background:linear-gradient(90deg,#0f766e,#149c8f)}
 .pk{background:linear-gradient(90deg,#c0395a,#d9577a)}
-.bd{padding:14px 16px 12px}
+.bd{padding:10px 12px 9px}
+.ch{position:relative;height:300px}
+.ch.s{height:270px}
+.ch.m{height:321px}
+.ch.inv{height:222px}
+.pch{position:relative;height:250px}
 .kpi{display:grid;grid-template-columns:repeat(5,1fr)}
-.k{padding:4px 16px;border-right:1px solid var(--row)}
+.k{padding:3px 12px;border-right:1px solid var(--row)}
 .k:last-child{border-right:0}
-.k .l{color:var(--mute);font-size:12px}
-.k .v{font-size:22px;font-weight:700;margin:6px 0 4px;font-variant-numeric:tabular-nums}
-.k .d{font-size:12px;color:var(--mute)}
+.k .l{color:var(--mute);font-size:11px}
+.k .v{font-size:17px;font-weight:700;margin:4px 0 3px;font-variant-numeric:tabular-nums}
+.k .d{font-size:11px;color:var(--mute)}
 .mt{width:100%;border-collapse:collapse;table-layout:fixed}
-.mt th,.mt td{padding:13px 0;border-bottom:1px solid var(--row);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
+.mt th,.mt td{padding:9px 0;border-bottom:1px solid var(--row);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
 .mt tr:last-child td{border-bottom:0}
 .mt th{color:var(--sub)}
-.mt td:first-child,.mt th:first-child{text-align:left;width:110px;padding-left:6px}
-.mt .chg{width:150px}
+.mt td:first-child,.mt th:first-child{text-align:left;width:80px;padding-left:4px}
+.mt .chg{width:105px}
 .mt td span{display:inline-block;text-align:right}
-.mt .amt span{width:110px}
-.mt .chg span{width:100px}
-.mt .chg b{font-size:13px;margin-right:6px}
+.mt .amt span{width:85px}
+.mt .chg span{width:75px}
+.mt .chg b{font-size:10px;margin-right:4px}
 .mt .none{color:var(--mute)}
 .up{color:var(--up)!important}.down{color:var(--down)!important}
-.hint{color:var(--mute);font-size:11.5px;margin-top:8px}
-.lg{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}
-.lg button{display:flex;align-items:center;gap:6px;background:none;border:1px solid #27344d;color:var(--sub);font:500 12px 'Noto Sans KR',sans-serif;padding:4px 11px;border-radius:14px;cursor:pointer}
+.hint{color:var(--mute);font-size:10.5px;margin-top:6px}
+.lg{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px}
+.lg button{display:flex;align-items:center;gap:5px;background:none;border:1px solid #27344d;color:var(--sub);font:500 11px 'Noto Sans KR',sans-serif;padding:2px 9px;border-radius:12px;cursor:pointer}
 .lg button:hover{border-color:#3b4a66}
-.lg button i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.lg button i{width:6px;height:6px;border-radius:50%;display:inline-block}
 .lg button.off{opacity:.35}
 .lg button.all{color:var(--down);border-color:rgba(74,163,255,.45)}
-.lghint{text-align:right;color:var(--mute);font-size:11.5px;margin:6px 0 8px}
-.pies{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
-.pies h3{margin:4px 0 10px;font-size:13px;font-weight:700;color:var(--txt)}
-.pies p{color:var(--sub);margin:8px 0 0;font-size:12px}
-.stampInv{color:var(--mute);text-align:right;font-size:11.5px;margin-top:12px}
-.invbig{font-size:14px;font-weight:900}
-.invnote{color:var(--mute);font-size:11.5px;margin-top:10px;line-height:1.5}
-@media(max-width:1000px){.mt th,.mt td{font-size:12px;padding:9px 0}.mt td:first-child,.mt th:first-child{width:52px}.mt .chg{width:76px}.mt .amt span{width:64px}.mt .chg span{width:70px}.mt .chg b{font-size:10px;margin-right:3px}.grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}.k{border-right:0;padding:8px 10px}h1{font-size:30px}}
+.lghint{text-align:right;color:var(--mute);font-size:10.5px;margin:4px 0 6px}
+.pies{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center}
+.pies h3{margin:2px 0 6px;font-size:12px;font-weight:700;color:var(--txt)}
+.pies p{color:var(--sub);margin:6px 0 0;font-size:11px}
+.stampInv{color:var(--mute);text-align:right;font-size:10.5px;margin-top:6px}
+.invbig{font-size:12px;font-weight:900}
+.invnote{color:var(--mute);font-size:10.5px;margin-top:6px;line-height:1.45}
+@media(max-width:1000px){.mt th,.mt td{font-size:11px;padding:7px 0}.mt td:first-child,.mt th:first-child{width:46px}.mt .chg{width:66px}.mt .amt span{width:56px}.mt .chg span{width:60px}.mt .chg b{font-size:9px;margin-right:2px}.grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}.k{border-right:0;padding:6px 8px}h1{font-size:24px}}
 `;
 
 /* 카드 제목 띠 아이콘 */
@@ -110,7 +115,7 @@ const valueLabels = {
     if (!opts || !opts.on) return;
     const { ctx } = chart;
     ctx.save();
-    ctx.font = '500 11px ' + FONT;
+    ctx.font = '500 10px ' + FONT;
     ctx.fillStyle = '#dfe4ec';
     ctx.textAlign = 'center';
     chart.data.datasets.forEach((ds, i) => {
@@ -134,7 +139,7 @@ const endLabel = {
   afterDatasetsDraw(chart) {
     const { ctx, chartArea } = chart;
     ctx.save();
-    ctx.font = '700 11.5px ' + FONT;
+    ctx.font = '700 10.5px ' + FONT;
     ctx.textBaseline = 'middle';
     chart.data.datasets.forEach((ds, i) => {
       const meta = chart.getDatasetMeta(i);
@@ -148,29 +153,29 @@ const endLabel = {
       const last = pts[lastIdx];
       const v = ds.data[lastIdx];
       ctx.fillStyle = ds.borderColor;
-      ctx.fillText(v.toFixed(1) + '회', chartArea.right + 8, last.y);
+      ctx.fillText(v.toFixed(1) + '회', chartArea.right + 6, last.y);
     });
     ctx.restore();
   },
 };
 
 function setDefaults() {
-  Chart.defaults.aspectRatio = 1.8;
+  Chart.defaults.maintainAspectRatio = false;   // 그래프 높이는 CSS(.ch)로 고정 — 창 폭에 따라 커지지 않음
   Chart.defaults.color = COL.sub;
   Chart.defaults.font.family = FONT;
-  Chart.defaults.font.size = 11.5;
+  Chart.defaults.font.size = 10;
   Chart.defaults.borderColor = GRID;
   Chart.defaults.scale.grid.color = GRID;
   Chart.defaults.scale.border.display = false;
-  Chart.defaults.scale.ticks.padding = 6;
-  Object.assign(Chart.defaults.plugins.legend.labels, { boxWidth: 7, boxHeight: 7, usePointStyle: true, pointStyle: 'circle', padding: 14 });
+  Chart.defaults.scale.ticks.padding = 4;
+  Object.assign(Chart.defaults.plugins.legend.labels, { boxWidth: 6, boxHeight: 6, usePointStyle: true, pointStyle: 'circle', padding: 10 });
   Chart.defaults.plugins.legend.align = 'end';
   Object.assign(Chart.defaults.plugins.tooltip, {
     backgroundColor: '#0a111e', borderColor: '#27344d', borderWidth: 1, titleColor: COL.text, bodyColor: '#dfe4ec',
-    padding: 10, cornerRadius: 6, boxPadding: 4, usePointStyle: true,
+    padding: 7, cornerRadius: 5, boxPadding: 3, usePointStyle: true,
   });
   Chart.defaults.elements.bar.borderRadius = 3;
-  Chart.defaults.datasets.bar.maxBarThickness = 34;
+  Chart.defaults.datasets.bar.maxBarThickness = 24;
   Chart.defaults.elements.line.borderWidth = 1.5;
   Chart.defaults.elements.point.radius = 2;
 }
@@ -324,7 +329,7 @@ function draw(s, inv) {
   /* ---------- SUMMARY: 「종합(월)」 마감월 ---------- */
   const M = s.months, ML = M.map(m => m.label);
   if (M.length) {
-    const barOpts = () => ({ layout: { padding: { top: 18, bottom: 6 } },
+    const barOpts = () => ({ layout: { padding: { top: 14, bottom: 4 } },
       plugins: { valueLabels: { on: true }, tooltip: tipWon() },
       scales: { x: { grid: { display: false } }, y: { ...yMan(), grid: zeroGrid() } } });
 
@@ -353,7 +358,7 @@ function draw(s, inv) {
         borderColor: mColor(n), backgroundColor: mColor(n), pointBackgroundColor: mColor(n),
         fill: false, pointRadius: 4, borderWidth: 2, tension: .2 };
     });
-    const mOpts = { aspectRatio: 1.95, interaction: { mode: 'index', intersect: false },
+    const mOpts = { interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false }, tooltip: tipWon() },
       scales: { x: { grid: { display: false }, offset: true }, y: { ...yMan(), grid: zeroGrid() } } };
     add('cUSales', { type: 'line', data: { labels: ML, datasets: mLine(s.mUnits.sales, u => u.sales) }, options: mOpts });
@@ -370,7 +375,7 @@ function draw(s, inv) {
         type: 'doughnut',
         data: { labels: us.map(u => u.name),
           datasets: [{ data: us.map(u => u.net), backgroundColor: us.map(u => mColor(u.name)), borderColor: '#0d1626', borderWidth: 2 }] },
-        options: { aspectRatio: 1.1, cutout: '68%', plugins: { legend: { position: 'bottom', align: 'center' },
+        options: { cutout: '68%', plugins: { legend: { position: 'bottom', align: 'center' },
           tooltip: { callbacks: { label: c => ` ${c.label}  ${chun(c.parsed)} (${(c.parsed / tot * 100).toFixed(1)}%)` } } } },
       });
     }
@@ -434,7 +439,7 @@ function draw(s, inv) {
         cubicInterpolationMode: 'monotone', fill: false, pointRadius: 3, borderWidth: 2,
       };
     });
-    const trendOpts = { aspectRatio: 1.95, interaction: { mode: 'index', intersect: false },
+    const trendOpts = { interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false }, tooltip: tipWon() },
       scales: { x: { grid: { display: false } }, y: { ...yMan(), grid: zeroGrid() } } };
     if (s.salesUnits.length) {
@@ -455,7 +460,7 @@ function draw(s, inv) {
     });
     add('cUnitCover', { type: 'line', data: { labels: L, datasets: [...coverLines,
       { label: '손익분기 100%', data: L.map(() => 100), borderColor: COL.up, borderDash: [4, 4], pointRadius: 0, borderWidth: 1.5 },
-    ] }, options: { aspectRatio: 1.95, interaction: { mode: 'index', intersect: false },
+    ] }, options: { interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.y == null ? ` ${c.dataset.label}  비용 없음` : ` ${c.dataset.label}  ${c.parsed.y.toFixed(1)}%` } } },
       scales: { x: { grid: { display: false } }, y: { min: 0, ticks: { callback: v => v + '%' } } } } });
   }
@@ -469,7 +474,7 @@ function draw(s, inv) {
       type: 'doughnut',
       data: { labels: us.map(u => u.name),
         datasets: [{ data: us.map(u => u.net), backgroundColor: us.map(u => color(u.name)), borderColor: '#0d1626', borderWidth: 2 }] },
-      options: { aspectRatio: 1.1, cutout: '68%', plugins: { legend: { position: 'bottom', align: 'center' },
+      options: { cutout: '68%', plugins: { legend: { position: 'bottom', align: 'center' },
         tooltip: { callbacks: { label: c => ` ${c.label}  ${chun(c.parsed)} (${(c.parsed / tot * 100).toFixed(1)}%)` } } } },
     });
   }
@@ -492,10 +497,9 @@ function draw(s, inv) {
       type: 'line',
       data: { labels: inv.months.map(m => m.label), datasets: ds },
       options: {
-        aspectRatio: 2.1,
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.y == null ? ` ${c.dataset.label}  재고 없음` : ` ${c.dataset.label}  ${c.parsed.y.toFixed(2)}회` } } },
         scales: { x: { grid: { display: false } }, y: { min: 0, max: 3, ticks: { callback: v => v + '회' } } },
-        layout: { padding: { right: 48 } },
+        layout: { padding: { right: 38 } },
       },
       plugins: [endLabel],
     });
@@ -665,15 +669,15 @@ function App() {
                   <div className="grid">
                     <div className="card">
                       <Hd c="or" i="bar">월별 매출 · 순매출 <span>단위 천원</span></Hd>
-                      <div className="bd"><canvas id="cMSales" /></div>
+                      <div className="bd"><div className="ch m"><canvas id="cMSales" /></div></div>
                     </div>
                     <div className="card">
                       <Hd c="pu" i="coin">월별 인건비 · 경비 <span>단위 천원</span></Hd>
-                      <div className="bd"><canvas id="cMCost" /></div>
+                      <div className="bd"><div className="ch m"><canvas id="cMCost" /></div></div>
                     </div>
                     <div className="card">
                       <Hd c="pk" i="updn">월별 순익 <span>단위 천원</span></Hd>
-                      <div className="bd"><canvas id="cMProfit" /></div>
+                      <div className="bd"><div className="ch m"><canvas id="cMProfit" /></div></div>
                     </div>
                   </div>
 
@@ -681,19 +685,19 @@ function App() {
                   <div className="grid">
                     <div className="card">
                       <Hd c="or" i="line">아이템별 월 매출</Hd>
-                      <div className="bd"><Legend id="cUSales" names={view.mUnits.sales} colorFn={mColor} /><canvas id="cUSales" /></div>
+                      <div className="bd"><Legend id="cUSales" names={view.mUnits.sales} colorFn={mColor} /><div className="ch s"><canvas id="cUSales" /></div></div>
                     </div>
                     <div className="card">
                       <Hd c="or" i="line">아이템별 월 순매출</Hd>
-                      <div className="bd"><Legend id="cUNet" names={view.mUnits.net} colorFn={mColor} /><canvas id="cUNet" /></div>
+                      <div className="bd"><Legend id="cUNet" names={view.mUnits.net} colorFn={mColor} /><div className="ch s"><canvas id="cUNet" /></div></div>
                     </div>
                     <div className="card">
                       <Hd c="pu" i="line">아이템별 월 비용 <span>인건비 + 경비</span></Hd>
-                      <div className="bd"><Legend id="cUCost" names={view.mUnits.cost} colorFn={mColor} /><canvas id="cUCost" /></div>
+                      <div className="bd"><Legend id="cUCost" names={view.mUnits.cost} colorFn={mColor} /><div className="ch s"><canvas id="cUCost" /></div></div>
                     </div>
                     <div className="card">
                       <Hd c="pk" i="line">아이템별 월 순익</Hd>
-                      <div className="bd"><Legend id="cUProfit" names={view.mUnits.profit} colorFn={mColor} /><canvas id="cUProfit" /></div>
+                      <div className="bd"><Legend id="cUProfit" names={view.mUnits.profit} colorFn={mColor} /><div className="ch s"><canvas id="cUProfit" /></div></div>
                     </div>
                     <div className="card">
                       <Hd c="tl" i="pie">순매출 비중</Hd>
@@ -702,13 +706,13 @@ function App() {
                           {view.prevCum && (
                             <div>
                               <h3>전월누계</h3>
-                              <canvas id="cPiePrev" />
+                              <div className="pch"><canvas id="cPiePrev" /></div>
                               <p>{`${view.prevCum.range} · ${chun(netTotal(view.prevCum))}`}</p>
                             </div>
                           )}
                           <div>
                             <h3>{cur.label}</h3>
-                            <canvas id="cPieCur" />
+                            <div className="pch"><canvas id="cPieCur" /></div>
                             <p>{`${cur.label} · ${chun(netTotal(cur))}`}</p>
                           </div>
                         </div>
@@ -726,7 +730,7 @@ function App() {
               ) : (
                 <>
                   <div className="grid">
-                    <div className="card wide">
+                    <div className="card">
                       <Hd c="bl" i="cal">주계 — {lw.label}
                         <span>
                           {lw.period}{pw ? ' · 전주 대비' : ''} · 비용 입력 완료분 기준
@@ -737,7 +741,7 @@ function App() {
                         <KpiRow data={lw} sub={pw ? k => <Chg v={pct(lw[k], pw[k])} /> : null} />
                       </div>
                     </div>
-                    <div className="card wide">
+                    <div className="card">
                       <Hd c="tl" i="cal">누계 — {lw.month}월
                         <span>{cumWeeks[0].label} ~ {lw.label} · {cumWeeks[0].period.split('~')[0]} ~ {lw.period.split('~')[1]}</span>
                       </Hd>
@@ -750,27 +754,27 @@ function App() {
                     <div className="card">
                       <Hd c="bl" i="bar">매출 및 순매출 <span>단위 천원</span></Hd>
                       <div className="bd">
-                        <canvas id="cSales" />
+                        <div className="ch"><canvas id="cSales" /></div>
                         <div className="hint">점선 — 최근 30일(달력일) 일평균 매출·순매출 이동평균. 위로 향하면 최근 한 달 흐름이 좋아지는 중, 아래로 향하면 나빠지는 중</div>
                       </div>
                     </div>
                     <div className="card">
                       <Hd c="or" i="coin">주차별 비용 <span>단위 천원</span></Hd>
                       <div className="bd">
-                        <canvas id="cCost" />
+                        <div className="ch"><canvas id="cCost" /></div>
                         <div className="hint">점선(4주 이동평균) — 최근 4주 비용 평균, 내려가면 비용 수준 감소</div>
                       </div>
                     </div>
                     <div className="card">
                       <Hd c="pk" i="updn">주차별 순익 <span>단위 천원</span></Hd>
                       <div className="bd">
-                        <canvas id="cProfit" />
+                        <div className="ch"><canvas id="cProfit" /></div>
                         <div className="hint">점선 — 최근 30일(달력일) 일평균 순익 이동평균. 위로 향하면 최근 한 달 흐름이 개선 중, 아래로 향하면 악화 중</div>
                       </div>
                     </div>
                     <div className="card">
                       <Hd c="tl" i="pct">비용 커버율 <span>순매출 ÷ 총비용</span></Hd>
-                      <div className="bd"><canvas id="cCover" /></div>
+                      <div className="bd"><div className="ch"><canvas id="cCover" /></div></div>
                     </div>
                   </div>
                 </>
@@ -784,7 +788,7 @@ function App() {
                   <Hd c="bl" i="line">사업아이템별 주차 매출 추이 <span>단위 천원</span></Hd>
                   <div className="bd">
                     {view.salesUnits.length > 0 ? (
-                      <><Legend id="cUnitSales" names={view.salesUnits} colorFn={wColor} /><canvas id="cUnitSales" /></>
+                      <><Legend id="cUnitSales" names={view.salesUnits} colorFn={wColor} /><div className="ch s"><canvas id="cUnitSales" /></div></>
                     ) : (
                       <div className="center" style={{ padding: '60px 0' }}>사업아이템별 매출 데이터가 아직 반영되지 않았습니다. 시트를 한 번 수정하면 반영됩니다.</div>
                     )}
@@ -793,17 +797,17 @@ function App() {
 
                 <div className="card">
                   <Hd c="or" i="line">사업아이템별 주차 순매출 추이 <span>단위 천원</span></Hd>
-                  <div className="bd"><Legend id="cUnitTrend" names={view.trendUnits} colorFn={wColor} /><canvas id="cUnitTrend" /></div>
+                  <div className="bd"><Legend id="cUnitTrend" names={view.trendUnits} colorFn={wColor} /><div className="ch s"><canvas id="cUnitTrend" /></div></div>
                 </div>
 
                 <div className="card">
                   <Hd c="pk" i="updn">사업아이템별 주차 순익 추이 <span>단위 천원</span></Hd>
-                  <div className="bd"><Legend id="cUnitProfit" names={view.profitUnits} colorFn={wColor} /><canvas id="cUnitProfit" /></div>
+                  <div className="bd"><Legend id="cUnitProfit" names={view.profitUnits} colorFn={wColor} /><div className="ch s"><canvas id="cUnitProfit" /></div></div>
                 </div>
 
                 <div className="card">
                   <Hd c="tl" i="pct">사업아이템별 주차 비용 커버율 <span>순매출 ÷ (인건비 + 경비)</span></Hd>
-                  <div className="bd"><Legend id="cUnitCover" names={view.trendUnits} colorFn={wColor} /><canvas id="cUnitCover" /></div>
+                  <div className="bd"><Legend id="cUnitCover" names={view.trendUnits} colorFn={wColor} /><div className="ch s"><canvas id="cUnitCover" /></div></div>
                 </div>
 
                 <div className="card">
@@ -813,14 +817,14 @@ function App() {
                       {view.bPrevCum && (
                         <div>
                           <h3>전월누계</h3>
-                          <canvas id="cBPiePrev" />
+                          <div className="pch"><canvas id="cBPiePrev" /></div>
                           <p>{`${view.bPrevCum.range} · ${chun(netTotal(view.bPrevCum))}`}</p>
                         </div>
                       )}
                       {wCur && (
                         <div>
                           <h3>{wCur.label}</h3>
-                          <canvas id="cBPieCur" />
+                          <div className="pch"><canvas id="cBPieCur" /></div>
                           <p>{`${wCur.label} · ${chun(netTotal(wCur))}`}</p>
                         </div>
                       )}
@@ -844,7 +848,7 @@ function App() {
                           </button>
                         ))}
                       </div>
-                      <canvas id="cInvByBrand" />
+                      <div className="ch inv"><canvas id="cInvByBrand" /></div>
                       <div className="invnote">재고자산 회전율은 지금 보유한 재고가 전부 팔리는 데 걸리는 기간을 뜻합니다. 연 1회전이면 재고 전체가 소진되는 데 약 1년, 연 2회전이면 약 6개월이 걸린다는 의미입니다. 숫자가 높을수록 재고가 빠르게 소진된다는 의미입니다. 보유 재고가 없는 구간은 선이 끊겨 표시됩니다.</div>
                       {inv.t && <div className="stampInv">재고 수불부 데이터 기준 {fmtT(inv.t)}</div>}
                     </div>
