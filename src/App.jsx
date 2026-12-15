@@ -2,79 +2,116 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Chart from 'chart.js/auto';
 
-/* ================= 디자인 ================= */
+/* ================= 디자인 (Finance Summary와 같은 형식) ================= */
 const CSS = `
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
-:root{--bg:#0a0a0b;--panel:#111214;--line:#1f2125;--txt:#e8e9eb;--sub:#a7abb2;--mute:#7a7e86;--gold:#c8a96a;--up:#e5675c;--down:#5b8def}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+:root{--bg:#000;--panel:#0d1626;--line:#1b2638;--row:#18233a;--txt:#fff;--sub:#c5ccd8;--mute:#8a93a3;--accent:#1e88e5;--up:#ff5252;--down:#4aa3ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:Pretendard,'Noto Sans KR',sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
-header{max-width:1440px;margin:0 auto;padding:26px 32px 0;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line)}
-.eb{color:var(--gold);font-size:10px;letter-spacing:3px;font-weight:600}
-h1{margin:6px 0 16px;font-size:18px;font-weight:600;letter-spacing:.2px}
-nav{display:flex;gap:2px}
-nav button{background:none;border:0;color:var(--mute);font:600 11px Pretendard,sans-serif;letter-spacing:2px;padding:0 14px 14px;cursor:pointer;border-bottom:2px solid transparent}
-nav button:hover{color:var(--sub)}
-nav button.on{color:var(--txt);border-bottom-color:var(--gold)}
-main{max-width:1440px;margin:0 auto;padding:22px 32px 40px}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Noto Sans KR',sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
+header{max-width:1900px;margin:0 auto;padding:22px 32px 0}
+h1{margin:0;font-size:44px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 18px}
+.tabrow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1a1f29;padding-bottom:16px}
+nav{display:flex;gap:8px}
+nav button{background:none;border:0;color:#e6e9ee;font:700 15px 'Noto Sans KR',sans-serif;padding:8px 18px;border-radius:20px;cursor:pointer}
+nav button:hover{background:#101826}
+nav button.on{background:var(--accent);color:#fff}
+.stampTop{color:var(--mute);font-size:12px}
+main{max-width:1900px;margin:0 auto;padding:22px 32px 40px}
 .hidden{display:none!important}
-.center{text-align:center;padding:120px 0;color:var(--sub);font-size:12.5px}
-.basis{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
-.basis b{font-size:13.5px;font-weight:600}
-.basis span{color:var(--mute);font-size:11px}
-.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
-.k{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 18px}
-.k .l{color:var(--sub);font-size:11px}
-.k .v{font-size:20px;font-weight:600;margin:7px 0 5px;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
-.k .d{font-size:10.5px;color:var(--mute)}
-.up{color:var(--up)!important}.down{color:var(--down)!important}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px 14px}
+.center{text-align:center;padding:120px 0;color:var(--sub);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.sec{font-size:15px;font-weight:900;margin:22px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+.sec:first-child{margin-top:0}
+.sec span{color:var(--mute);font-size:12px;font-weight:400;margin-left:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .card.wide{grid-column:1/-1}
-.card h2{margin:0 0 12px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
-.card h2 span{color:var(--mute);font-size:10.5px;font-weight:400}
-.hint{color:var(--mute);font-size:10.5px;margin-top:8px}
+.hd{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:14px;font-weight:900;letter-spacing:.5px;color:#fff}
+.hd svg{width:17px;height:17px;flex:none}
+.hd span{margin-left:auto;font-size:12px;font-weight:400;letter-spacing:0;opacity:.9}
+.bl{background:linear-gradient(90deg,#1565c0,#1e88e5)}
+.or{background:linear-gradient(90deg,#a85a1c,#cf8a30)}
+.pu{background:linear-gradient(90deg,#5038c8,#7458d8)}
+.tl{background:linear-gradient(90deg,#0f766e,#149c8f)}
+.pk{background:linear-gradient(90deg,#c0395a,#d9577a)}
+.bd{padding:14px 16px 12px}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr)}
+.k{padding:4px 16px;border-right:1px solid var(--row)}
+.k:last-child{border-right:0}
+.k .l{color:var(--mute);font-size:12px}
+.k .v{font-size:22px;font-weight:700;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.k .d{font-size:12px;color:var(--mute)}
+.mt{width:100%;border-collapse:collapse;table-layout:fixed}
+.mt th,.mt td{padding:13px 0;border-bottom:1px solid var(--row);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
+.mt tr:last-child td{border-bottom:0}
+.mt th{color:var(--sub)}
+.mt td:first-child,.mt th:first-child{text-align:left;width:110px;padding-left:6px}
+.mt .chg{width:150px}
+.mt td span{display:inline-block;text-align:right}
+.mt .amt span{width:110px}
+.mt .chg span{width:100px}
+.mt .chg b{font-size:13px;margin-right:6px}
+.mt .none{color:var(--mute)}
+.up{color:var(--up)!important}.down{color:var(--down)!important}
+.hint{color:var(--mute);font-size:11.5px;margin-top:8px}
 .lg{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}
-.lg button{display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);color:var(--sub);font:500 11px Pretendard,sans-serif;padding:4px 11px;border-radius:14px;cursor:pointer}
-.lg button:hover{border-color:#34373e}
+.lg button{display:flex;align-items:center;gap:6px;background:none;border:1px solid #27344d;color:var(--sub);font:500 12px 'Noto Sans KR',sans-serif;padding:4px 11px;border-radius:14px;cursor:pointer}
+.lg button:hover{border-color:#3b4a66}
 .lg button i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .lg button.off{opacity:.35}
-.lg button.all{color:var(--gold);border-color:rgba(200,169,106,.45)}
-.lghint{text-align:right;color:var(--mute);font-size:10.5px;margin:6px 0 8px}
+.lg button.all{color:var(--down);border-color:rgba(74,163,255,.45)}
+.lghint{text-align:right;color:var(--mute);font-size:11.5px;margin:6px 0 8px}
 .pies{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
-.pies h3{margin:4px 0 10px;font-size:12.5px;font-weight:600;color:var(--txt)}
-.pies p{color:var(--sub);margin:8px 0 0;font-size:11px}
-.hr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.stampTop{color:var(--mute);font-size:10.5px;letter-spacing:.2px}
-.stampInv{color:var(--mute);text-align:right;font-size:10.5px;margin-top:12px}
-.invbig{font-size:12px;font-weight:600;color:var(--txt);margin-right:6px}
-.invnote{color:var(--mute);font-size:10.5px;margin-top:10px;line-height:1.5}
-@media(max-width:1000px){.grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}}
+.pies h3{margin:4px 0 10px;font-size:13px;font-weight:700;color:var(--txt)}
+.pies p{color:var(--sub);margin:8px 0 0;font-size:12px}
+.stampInv{color:var(--mute);text-align:right;font-size:11.5px;margin-top:12px}
+.invbig{font-size:14px;font-weight:900}
+.invnote{color:var(--mute);font-size:11.5px;margin-top:10px;line-height:1.5}
+@media(max-width:1000px){.mt th,.mt td{font-size:12px;padding:9px 0}.mt td:first-child,.mt th:first-child{width:52px}.mt .chg{width:76px}.mt .amt span{width:64px}.mt .chg span{width:70px}.mt .chg b{font-size:10px;margin-right:3px}.grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}.k{border-right:0;padding:8px 10px}h1{font-size:30px}}
 `;
 
+/* 카드 제목 띠 아이콘 */
+const ICONS = {
+  bar: <><path d="M4 20V10" /><path d="M10 20V4" /><path d="M16 20v-7" /><path d="M3 20h18" /></>,
+  line: <><path d="M3 17l5-6 4 3 6-8" /><path d="M3 20h18" /></>,
+  pie: <><circle cx="12" cy="12" r="8" /><path d="M12 4v8l6 5" /></>,
+  coin: <><ellipse cx="12" cy="7" rx="7" ry="3" /><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7" /><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" /></>,
+  pct: <><path d="M19 5L5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></>,
+  turn: <><path d="M20 11a8 8 0 0 0-14.9-3" /><path d="M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.9 3" /><path d="M20 20v-4h-4" /></>,
+  shop: <><path d="M4 9l1-5h14l1 5" /><path d="M4 9h16v11H4z" /><path d="M9 20v-6h6v6" /></>,
+  cal: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16" /><path d="M8 3v4" /><path d="M16 3v4" /></>,
+  updn: <><path d="M7 4v16" /><path d="M4 7l3-3 3 3" /><path d="M17 20V4" /><path d="M14 17l3 3 3-3" /></>,
+};
+const Ico = ({ n }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICONS[n]}</svg>
+);
+const Hd = ({ c, i, children }) => <div className={'hd ' + c}><Ico n={i} />{children}</div>;
+
 /* ================= 공통 ================= */
-const COL = { gold: '#c8a96a', goldDark: '#6e5d3c', green: '#39ff8f', up: '#e5675c', down: '#5b8def', labor: '#4b5262', exp: '#7d8594', prev: '#34373e', text: '#e8e9eb', sub: '#a7abb2' };
-const PAL = ['#c8a96a','#5b8def','#e5675c','#6fb59a','#9b8bd6','#d79a5a','#5fb3c7','#c7849e','#8fa36b','#7d828a','#b39578','#a9adb3'];
-const MONTH_GRAYS = ['#5c6170', '#7d828a', '#4b5262', '#a7abb2'];   // 전전월 이전 달 막대 색
+const COL = { gold: '#f0a23c', goldDark: '#8a5a22', green: '#2ee66b', up: '#ff5252', down: '#4aa3ff', labor: '#33435f', exp: '#6b7fa3', prev: '#2a3954', text: '#ffffff', sub: '#8a93a3' };
+const PAL = ['#f0a23c','#4aa3ff','#ff5252','#2ee66b','#9d7bff','#ffb86b','#3fd0e0','#ff7eb6','#b6d94c','#8a93a3','#d0a070','#c5ccd8'];
+const GRID = '#18233a', ZERO = '#3b4a66';
+const FONT = "'Noto Sans KR', sans-serif";
 const colorOf = (names, n) => PAL[names.indexOf(n) % PAL.length];
-const won = v => Math.round(v).toLocaleString('ko-KR');
-const man = v => Math.round(v / 1e4).toLocaleString('ko-KR') + '만';
+/* 금액은 화면 어디서나 천원 단위 */
+const chun = v => Math.round(v / 1e3).toLocaleString('ko-KR');
 const fmtT = t => (t ? new Date(t).toLocaleString('ko-KR') : '');
 const KPI = [['매출', 'sales'], ['순매출', 'net'], ['인건비', 'labor'], ['경비', 'exp'], ['순익', 'profit']];
 
 const FS_URL = 'https://firestore.googleapis.com/v1/projects/biz-plan-1022/databases/(default)/documents/biz/latest';
 const FS_URL_INV = 'https://firestore.googleapis.com/v1/projects/biz-plan-1022/databases/(default)/documents/inv/latest';
 const INV_BENCHMARK = 2.0;
-const INV_COLORS = { 전체: '#c8a96a', CIGA: '#5b8def', AIRAIN: '#e5675c', SHER: '#6fb59a', Blackout: '#9b8bd6', '업계 평균': '#39ff8f' };
+const INV_COLORS = { 전체: '#f0a23c', CIGA: '#4aa3ff', AIRAIN: '#ff5252', SHER: '#2ee66b', Blackout: '#9d7bff', '업계 평균': '#2ee66b' };
 
-/* 막대 위 금액 표시 (기존 차트용) */
+/* 막대 위 금액 표시 */
 const valueLabels = {
   id: 'valueLabels',
   afterDatasetsDraw(chart, _a, opts) {
     if (!opts || !opts.on) return;
     const { ctx } = chart;
     ctx.save();
-    ctx.font = '500 10.5px Pretendard, sans-serif';
-    ctx.fillStyle = '#c8cbd0';
+    ctx.font = '500 11px ' + FONT;
+    ctx.fillStyle = '#dfe4ec';
     ctx.textAlign = 'center';
     chart.data.datasets.forEach((ds, i) => {
       const meta = chart.getDatasetMeta(i);
@@ -83,7 +120,7 @@ const valueLabels = {
         const v = ds.data[j];
         if (v == null || v === 0) return;
         ctx.textBaseline = v >= 0 ? 'bottom' : 'top';
-        ctx.fillText(man(v), el.x, v >= 0 ? el.y - 4 : el.y + 4);
+        ctx.fillText(chun(v), el.x, v >= 0 ? el.y - 4 : el.y + 4);
       });
     });
     ctx.restore();
@@ -97,7 +134,7 @@ const endLabel = {
   afterDatasetsDraw(chart) {
     const { ctx, chartArea } = chart;
     ctx.save();
-    ctx.font = '600 11px Pretendard, sans-serif';
+    ctx.font = '700 11.5px ' + FONT;
     ctx.textBaseline = 'middle';
     chart.data.datasets.forEach((ds, i) => {
       const meta = chart.getDatasetMeta(i);
@@ -120,16 +157,16 @@ const endLabel = {
 function setDefaults() {
   Chart.defaults.aspectRatio = 1.8;
   Chart.defaults.color = COL.sub;
-  Chart.defaults.font.family = "Pretendard, 'Noto Sans KR', sans-serif";
-  Chart.defaults.font.size = 11;
-  Chart.defaults.borderColor = '#17191c';
-  Chart.defaults.scale.grid.color = '#17191c';
+  Chart.defaults.font.family = FONT;
+  Chart.defaults.font.size = 11.5;
+  Chart.defaults.borderColor = GRID;
+  Chart.defaults.scale.grid.color = GRID;
   Chart.defaults.scale.border.display = false;
   Chart.defaults.scale.ticks.padding = 6;
   Object.assign(Chart.defaults.plugins.legend.labels, { boxWidth: 7, boxHeight: 7, usePointStyle: true, pointStyle: 'circle', padding: 14 });
   Chart.defaults.plugins.legend.align = 'end';
   Object.assign(Chart.defaults.plugins.tooltip, {
-    backgroundColor: '#16181b', borderColor: '#2a2d33', borderWidth: 1, titleColor: COL.text, bodyColor: '#c8cbd0',
+    backgroundColor: '#0a111e', borderColor: '#27344d', borderWidth: 1, titleColor: COL.text, bodyColor: '#dfe4ec',
     padding: 10, cornerRadius: 6, boxPadding: 4, usePointStyle: true,
   });
   Chart.defaults.elements.bar.borderRadius = 3;
@@ -166,6 +203,18 @@ function fsFieldsToObj(fields) {
   return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fsToValue(v)]));
 }
 
+/* 주차·월 블록 하나를 화면에서 쓰는 모양으로 바꿈 */
+function block(w, names) {
+  return {
+    label: w.l, month: w.m, period: w.p, days: days(w.p),
+    sales: w.s, net: w.n, labor: w.lb, exp: w.e, profit: w.pf,
+    units: names.map((name, i) => {
+      const u = (w.u && w.u[i]) || {};
+      return { name, net: u.net ?? 0, profit: u.profit ?? 0, sales: u.sales ?? 0, labor: u.labor ?? 0, exp: u.exp ?? 0 };
+    }),
+  };
+}
+
 async function fetchData() {
   const res = await fetch(FS_URL);
   if (!res.ok) return null;
@@ -176,11 +225,9 @@ async function fetchData() {
   return {
     t: raw.updatedAt,
     unitNames: raw.names,
-    weeks: raw.weeks.map(w => ({
-      label: w.l, month: w.m, period: w.p, days: days(w.p),
-      sales: w.s, net: w.n, labor: w.lb, exp: w.e, profit: w.pf,
-      units: raw.names.map((name, i) => ({ name, net: w.u[i].net, profit: w.u[i].profit, sales: w.u[i].sales ?? 0 })),
-    })),
+    weeks: raw.weeks.map(w => block(w, raw.names)),
+    /* 「종합(월)」 시트 탭의 마감된 달 — 마감 전인 달은 들어오지 않음 */
+    months: (raw.months || []).map(m => ({ ...block(m, raw.mnames || raw.names), label: m.m + '월' })),
   };
 }
 
@@ -200,34 +247,51 @@ async function fetchInvData() {
   } catch (e) { return null; }
 }
 
-/* 비용까지 입력된 주만 집계 */
+/* 주차: 「종합(주)」에서 비용까지 입력된 주만 / 월: 「종합(월)」에 마감된 달만 */
 function summarize(d) {
   const done = d.weeks.filter(w => w.labor || w.exp);
   const lastIdx = d.weeks.indexOf(done.at(-1));
   const pending = d.weeks.filter((w, i) => i > lastIdx && (w.sales || w.net));
-  const months = [];
-  done.forEach(w => {
-    let m = months.find(x => x.month === w.month);
-    if (!m) {
-      m = { month: w.month, label: w.month + '월', sales: 0, net: 0, labor: 0, exp: 0, profit: 0, days: 0, weeks: [],
-        units: d.unitNames.map(n => ({ name: n, net: 0, profit: 0, sales: 0 })) };
-      months.push(m);
-    }
-    ['sales', 'net', 'labor', 'exp', 'profit', 'days'].forEach(k => m[k] += w[k]);
-    m.weeks.push(w);
-    w.units.forEach((u, i) => { m.units[i].net += u.net; m.units[i].profit += u.profit; m.units[i].sales += u.sales; });
-  });
+  const months = d.months;
 
-  /* 전월누계: 당월을 뺀 모든 달의 사업아이템별 순매출 합계 (예: 11월이면 9월~10월) */
+  /* BUSINESS 탭 '순매출 비중'용: 「종합(주)」 주차를 달별로 더한 사업아이템별 순매출 (진행 중인 달 포함) */
+  const wMonths = [];
+  done.forEach(w => {
+    let m = wMonths.find(x => x.month === w.month);
+    if (!m) {
+      m = { month: w.month, label: w.month + '월', units: d.unitNames.map(n => ({ name: n, net: 0 })) };
+      wMonths.push(m);
+    }
+    w.units.forEach((u, i) => { m.units[i].net += u.net; });
+  });
+  /* BUSINESS 전월누계: 당월을 뺀 모든 달의 사업아이템별 순매출 합계 (예: 12월이면 9월~11월) */
+  const wBefore = wMonths.slice(0, -1);
+  const bPrevCum = wBefore.length ? {
+    range: wBefore.length > 1 ? `${wBefore[0].label}~${wBefore.at(-1).label}` : wBefore[0].label,
+    units: d.unitNames.map((n, i) => ({ name: n, net: wBefore.reduce((a, m) => a + m.units[i].net, 0) })),
+  } : null;
+
+  /* SUMMARY 전월누계: 최근 마감월을 뺀 모든 마감월의 사업아이템별 순매출 합계 */
   const before = months.slice(0, -1);
   const prevCum = before.length ? {
     range: before.length > 1 ? `${before[0].label}~${before.at(-1).label}` : before[0].label,
-    units: d.unitNames.map((n, i) => ({ name: n, net: before.reduce((a, m) => a + m.units[i].net, 0) })),
+    units: before[0].units.map((u, i) => ({ name: u.name, net: before.reduce((a, m) => a + m.units[i].net, 0) })),
   } : null;
+
+  /* 월별 아이템 그래프에 올릴 아이템: 해당 숫자가 한 번이라도 있는 것만 (순익은 순매출이 있는 아이템만) */
+  const mNames = months.length ? months[0].units.map(u => u.name) : [];
+  const has = f => mNames.filter((n, i) => months.some(m => f(m.units[i]) !== 0));
+  const mUnits = { sales: has(u => u.sales), net: has(u => u.net), cost: has(u => u.labor + u.exp), profit: has(u => u.net) };
+
+  /* 월별현황 표의 열: 마감월 + 「종합(주)」에 주차는 있지만 아직 마감 안 된 달(금액은 '-') */
+  const closedM = months.map(m => m.month);
+  const openMonths = [...new Set(d.weeks.map(w => w.month))].filter(m => !closedM.includes(m));
 
   const trendUnits = d.unitNames.filter((n, i) => done.some(w => w.units[i].net > 0));
   const salesUnits = d.unitNames.filter((n, i) => done.some(w => w.units[i].sales > 0));
-  return { done, pending, months, prevCum, unitNames: d.unitNames, trendUnits, salesUnits, t: d.t };
+  /* 주차 순익 추이·비용 커버율: 순매출 추이와 같은 사업아이템만 표시 */
+  const profitUnits = trendUnits;
+  return { done, pending, months, openMonths, wMonths, prevCum, bPrevCum, mNames, mUnits, unitNames: d.unitNames, trendUnits, salesUnits, profitUnits, t: d.t };
 }
 
 /* ================= 그래프 ================= */
@@ -247,56 +311,72 @@ function trailing30(weeks, key) {
     return inWin.length ? inWin.reduce((a, x) => a + x.v, 0) / inWin.length : null;
   });
 }
-const yMan = () => ({ ticks: { callback: man } });
-const zeroGrid = () => ({ color: c => c.tick && c.tick.value === 0 ? '#3a3d44' : '#17191c' });
-const tipWon = () => ({ callbacks: { label: c => ` ${c.dataset.label}  ${won(c.parsed.y)}` } });
-
-/* 사업아이템별 손익 막대 색: 당월 금색, 전월 진회색, 그 이전 달은 회색 계열 */
-const monthBarColor = (i, n) => i === n - 1 ? COL.gold : i === n - 2 ? COL.prev : MONTH_GRAYS[(n - 3 - i) % MONTH_GRAYS.length];
+const yMan = () => ({ ticks: { callback: chun } });
+const zeroGrid = () => ({ color: c => c.tick && c.tick.value === 0 ? ZERO : GRID });
+const tipWon = () => ({ callbacks: { label: c => ` ${c.dataset.label}  ${chun(c.parsed.y)}` } });
 
 function draw(s, inv) {
   const list = [];
   const add = (id, cfg) => { const el = document.getElementById(id); if (el) list.push(new Chart(el, cfg)); };
   const color = n => colorOf(s.unitNames, n);
-  const cur = s.months.at(-1);
   const W = s.done, L = W.map(w => w.label);
 
-  // 손익 구성 (기존, 변경 없음)
-  add('cMix', {
-    type: 'bar',
-    data: { labels: ['매출', '순매출', '인건비', '경비', '순익'],
-      datasets: [{ label: cur.label, data: [cur.sales, cur.net, -cur.labor, -cur.exp, cur.profit],
-        backgroundColor: [COL.goldDark, COL.gold, COL.labor, COL.exp, cur.profit >= 0 ? COL.up : COL.down] }] },
-    options: { layout: { padding: { top: 18, bottom: 6 } },
-      plugins: { legend: { display: false }, valueLabels: { on: true }, tooltip: tipWon() },
-      scales: { x: { grid: { display: false } }, y: { ...yMan(), grid: zeroGrid() } } },
-  });
-
-  // 월별 매출·순매출·비용·순익 (기존, 변경 없음)
-  add('cMonthly', {
-    type: 'bar',
-    data: { labels: s.months.map(m => m.label), datasets: [
-      { label: '매출', data: s.months.map(m => m.sales), backgroundColor: COL.goldDark },
-      { label: '순매출', data: s.months.map(m => m.net), backgroundColor: COL.gold },
-      { label: '총비용', data: s.months.map(m => m.labor + m.exp), backgroundColor: COL.labor },
-      { label: '순익', data: s.months.map(m => m.profit), backgroundColor: s.months.map(m => m.profit >= 0 ? COL.up : COL.down) },
-    ] },
-    options: { layout: { padding: { top: 18 } },
+  /* ---------- SUMMARY: 「종합(월)」 마감월 ---------- */
+  const M = s.months, ML = M.map(m => m.label);
+  if (M.length) {
+    const barOpts = () => ({ layout: { padding: { top: 18, bottom: 6 } },
       plugins: { valueLabels: { on: true }, tooltip: tipWon() },
-      scales: { x: { grid: { display: false } }, y: { ...yMan(), grid: zeroGrid() } } },
-  });
+      scales: { x: { grid: { display: false } }, y: { ...yMan(), grid: zeroGrid() } } });
 
-  // SUMMARY 하단 — 월별 매출·순매출 추이 (왼쪽 절반 폭, 선 2개)
-  add('cMonthlyTrend', {
-    type: 'line',
-    data: { labels: s.months.map(m => m.label), datasets: [
-      { label: '매출', data: s.months.map(m => m.sales), borderColor: COL.green, backgroundColor: COL.green, pointBackgroundColor: COL.green, borderWidth: 2, tension: .3 },
-      { label: '순매출', data: s.months.map(m => m.net), borderColor: COL.gold, backgroundColor: COL.gold, pointBackgroundColor: COL.gold, borderWidth: 2, tension: .3 },
-    ] },
-    options: { plugins: { legend: { display: false }, tooltip: tipWon() },
-      scales: { x: { grid: { display: false } }, y: yMan() } },
-  });
+    // 회사 총계 — 월별 매출·순매출
+    add('cMSales', { type: 'bar', data: { labels: ML, datasets: [
+      { label: '매출', data: M.map(m => m.sales), backgroundColor: COL.goldDark },
+      { label: '순매출', data: M.map(m => m.net), backgroundColor: COL.gold },
+    ] }, options: barOpts() });
 
+    // 회사 총계 — 월별 인건비·경비
+    add('cMCost', { type: 'bar', data: { labels: ML, datasets: [
+      { label: '인건비', data: M.map(m => m.labor), backgroundColor: COL.labor },
+      { label: '경비', data: M.map(m => m.exp), backgroundColor: COL.exp },
+    ] }, options: barOpts() });
+
+    // 회사 총계 — 월별 손익
+    add('cMProfit', { type: 'bar', data: { labels: ML, datasets: [
+      { label: '순익', data: M.map(m => m.profit), backgroundColor: M.map(m => m.profit >= 0 ? COL.up : COL.down) },
+    ] }, options: { ...barOpts(), plugins: { legend: { display: false }, valueLabels: { on: true }, tooltip: tipWon() } } });
+
+    // 사업아이템별 — 가로축 월, 선은 아이템 (범례는 HTML 버튼)
+    const mColor = n => colorOf(s.mNames, n);
+    const mLine = (names, f) => names.map(n => {
+      const i = s.mNames.indexOf(n);
+      return { label: n, data: M.map(m => f(m.units[i])),
+        borderColor: mColor(n), backgroundColor: mColor(n), pointBackgroundColor: mColor(n),
+        fill: false, pointRadius: 4, borderWidth: 2, tension: .2 };
+    });
+    const mOpts = { aspectRatio: 1.95, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: tipWon() },
+      scales: { x: { grid: { display: false }, offset: true }, y: { ...yMan(), grid: zeroGrid() } } };
+    add('cUSales', { type: 'line', data: { labels: ML, datasets: mLine(s.mUnits.sales, u => u.sales) }, options: mOpts });
+    add('cUNet', { type: 'line', data: { labels: ML, datasets: mLine(s.mUnits.net, u => u.net) }, options: mOpts });
+    add('cUCost', { type: 'line', data: { labels: ML, datasets: mLine(s.mUnits.cost, u => u.labor + u.exp) }, options: mOpts });
+    add('cUProfit', { type: 'line', data: { labels: ML, datasets: mLine(s.mUnits.profit, u => u.profit) }, options: mOpts });
+
+    // 순매출 비중 — 왼쪽 전월누계, 오른쪽 최근 마감월 (마이너스 순매출 항목은 도넛에서 제외)
+    for (const [id, m] of [['cPiePrev', s.prevCum], ['cPieCur', M.at(-1)]]) {
+      if (!m) continue;
+      const us = m.units.filter(u => u.net > 0);
+      const tot = us.reduce((a, u) => a + u.net, 0);
+      add(id, {
+        type: 'doughnut',
+        data: { labels: us.map(u => u.name),
+          datasets: [{ data: us.map(u => u.net), backgroundColor: us.map(u => mColor(u.name)), borderColor: '#0d1626', borderWidth: 2 }] },
+        options: { aspectRatio: 1.1, cutout: '68%', plugins: { legend: { position: 'bottom', align: 'center' },
+          tooltip: { callbacks: { label: c => ` ${c.label}  ${chun(c.parsed)} (${(c.parsed / tot * 100).toFixed(1)}%)` } } } },
+      });
+    }
+  }
+
+  /* ---------- WEEKLY·BUSINESS: 「종합(주)」 주차 ---------- */
   add('cSales', {
     data: { labels: L, datasets: [
       { type: 'bar', label: '매출', data: W.map(w => w.sales), backgroundColor: COL.goldDark },
@@ -304,10 +384,10 @@ function draw(s, inv) {
       { type: 'line', label: '매출 30일 이동평균', data: trailing30(W, 'sales'), yAxisID: 'y2',
         borderColor: COL.down, borderDash: [5, 4], pointRadius: 0, tension: .3, spanGaps: true },
       { type: 'line', label: '순매출 30일 이동평균', data: trailing30(W, 'net'), yAxisID: 'y2',
-        borderColor: COL.gold, borderDash: [5, 4], pointRadius: 0, tension: .3, spanGaps: true },
+        borderColor: COL.green, borderDash: [5, 4], pointRadius: 0, tension: .3, spanGaps: true },
     ] },
     options: { plugins: { tooltip: tipWon() },
-      scales: { x: { grid: { display: false } }, y: yMan(), y2: { position: 'right', min: 0, grid: { display: false }, ticks: { callback: man } } } },
+      scales: { x: { grid: { display: false } }, y: yMan(), y2: { position: 'right', min: 0, grid: { display: false }, ticks: { callback: chun } } } },
   });
 
   add('cCost', {
@@ -337,46 +417,14 @@ function draw(s, inv) {
     type: 'line',
     data: { labels: L, datasets: [
       { label: '비용 커버율', data: W.map(w => (w.labor + w.exp) ? w.net / (w.labor + w.exp) * 100 : null),
-        borderColor: COL.gold, backgroundColor: 'rgba(200,169,106,.08)', pointBackgroundColor: COL.gold, fill: true, tension: .3 },
-      { label: '손익분기 100%', data: L.map(() => 100), borderColor: COL.gold, borderDash: [4, 4], pointRadius: 0 },
+        borderColor: COL.green, backgroundColor: 'rgba(46,230,107,.08)', pointBackgroundColor: COL.green, fill: true, tension: .3 },
+      { label: '손익분기 100%', data: L.map(() => 100), borderColor: COL.up, borderDash: [4, 4], pointRadius: 0 },
     ] },
     options: { plugins: { tooltip: { callbacks: { label: c => ` ${c.dataset.label}  ${c.parsed.y.toFixed(1)}%` } } },
       scales: { x: { grid: { display: false } }, y: { min: 0, ticks: { callback: v => v + '%' } } } },
   });
 
-  // 사업아이템별 손익 — 세로 막대, 입력된 모든 달 표시 (예: 9월·10월·11월)
-  {
-    const n = s.months.length;
-    const ds = s.months.map((m, i) => ({
-      label: m.label, data: m.units.map(u => u.profit), backgroundColor: monthBarColor(i, n),
-    }));
-    add('cUnitPL', {
-      type: 'bar',
-      data: { labels: cur.units.map(u => u.name), datasets: ds },
-      options: { aspectRatio: 1.05,
-        plugins: { tooltip: tipWon() },
-        scales: {
-          x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 45, minRotation: 0 } },
-          y: { ...yMan(), grid: zeroGrid() },
-        } },
-    });
-  }
-
-  // 순매출 비중 — 왼쪽 전월누계, 오른쪽 당월 (마이너스 순매출 항목은 도넛에서 제외)
-  for (const [id, m] of [['cPiePrev', s.prevCum], ['cPieCur', cur]]) {
-    if (!m) continue;
-    const us = m.units.filter(u => u.net > 0);
-    const tot = us.reduce((a, u) => a + u.net, 0);
-    add(id, {
-      type: 'doughnut',
-      data: { labels: us.map(u => u.name),
-        datasets: [{ data: us.map(u => u.net), backgroundColor: us.map(u => color(u.name)), borderColor: '#111214', borderWidth: 2 }] },
-      options: { aspectRatio: 0.9, cutout: '68%', plugins: { legend: { position: 'bottom', align: 'center' },
-        tooltip: { callbacks: { label: c => ` ${c.label}  ${won(c.parsed)} (${(c.parsed / tot * 100).toFixed(1)}%)` } } } },
-    });
-  }
-
-  // BUSINESS 탭 — 사업아이템별 주차 매출 추이(왼쪽) · 순매출 추이(오른쪽)
+  // BUSINESS 탭 — 사업아이템별 주차 매출 · 순매출 · 순익 추이
   if (W.length) {
     const unitLine = (names, key) => names.map(n => {
       const i = s.unitNames.indexOf(n);
@@ -386,24 +434,56 @@ function draw(s, inv) {
         cubicInterpolationMode: 'monotone', fill: false, pointRadius: 3, borderWidth: 2,
       };
     });
-    const trendOpts = { aspectRatio: 1.6, interaction: { mode: 'index', intersect: false },
+    const trendOpts = { aspectRatio: 1.95, interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false }, tooltip: tipWon() },
       scales: { x: { grid: { display: false } }, y: { ...yMan(), grid: zeroGrid() } } };
     if (s.salesUnits.length) {
       add('cUnitSales', { type: 'line', data: { labels: L, datasets: unitLine(s.salesUnits, 'sales') }, options: trendOpts });
     }
     add('cUnitTrend', { type: 'line', data: { labels: L, datasets: unitLine(s.trendUnits, 'net') }, options: trendOpts });
+    add('cUnitProfit', { type: 'line', data: { labels: L, datasets: unitLine(s.profitUnits, 'profit') }, options: trendOpts });
+
+    // 사업아이템별 주차 비용 커버율 = 순매출 ÷ (인건비 + 경비), 비용이 0인 주는 표시 안 함
+    const coverLines = s.trendUnits.map(n => {
+      const i = s.unitNames.indexOf(n);
+      return {
+        label: n,
+        data: W.map(w => { const u = w.units[i], c = u.labor + u.exp; return c ? u.net / c * 100 : null; }),
+        borderColor: color(n), backgroundColor: color(n), pointBackgroundColor: color(n),
+        cubicInterpolationMode: 'monotone', fill: false, pointRadius: 3, borderWidth: 2, spanGaps: true,
+      };
+    });
+    add('cUnitCover', { type: 'line', data: { labels: L, datasets: [...coverLines,
+      { label: '손익분기 100%', data: L.map(() => 100), borderColor: COL.up, borderDash: [4, 4], pointRadius: 0, borderWidth: 1.5 },
+    ] }, options: { aspectRatio: 1.95, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.y == null ? ` ${c.dataset.label}  비용 없음` : ` ${c.dataset.label}  ${c.parsed.y.toFixed(1)}%` } } },
+      scales: { x: { grid: { display: false } }, y: { min: 0, ticks: { callback: v => v + '%' } } } } });
+  }
+
+  // BUSINESS 탭 — 순매출 비중: 왼쪽 전월누계, 오른쪽 당월 (마이너스 순매출 항목은 도넛에서 제외)
+  for (const [id, m] of [['cBPiePrev', s.bPrevCum], ['cBPieCur', s.wMonths.at(-1)]]) {
+    if (!m) continue;
+    const us = m.units.filter(u => u.net > 0);
+    const tot = us.reduce((a, u) => a + u.net, 0);
+    add(id, {
+      type: 'doughnut',
+      data: { labels: us.map(u => u.name),
+        datasets: [{ data: us.map(u => u.net), backgroundColor: us.map(u => color(u.name)), borderColor: '#0d1626', borderWidth: 2 }] },
+      options: { aspectRatio: 1.1, cutout: '68%', plugins: { legend: { position: 'bottom', align: 'center' },
+        tooltip: { callbacks: { label: c => ` ${c.label}  ${chun(c.parsed)} (${(c.parsed / tot * 100).toFixed(1)}%)` } } } },
+    });
   }
 
   // BUSINESS 탭 — 재고자산 회전율 (Chart.js 기본 범례 끔 — 범례는 아래 HTML 버튼으로 별도 렌더링)
   if (inv && inv.months && inv.months.length) {
-    const brandColors = ['#5b8def', '#e5675c', '#6fb59a', '#9b8bd6', '#d79a5a'];
+    const brandColors = ['#4aa3ff', '#ff5252', '#2ee66b', '#9d7bff', '#ffb86b'];
+    const bc = (b, i) => INV_COLORS[b] || brandColors[i % brandColors.length];
     const ds = [
       { label: '전체', data: inv.months.map(m => m.turnover), borderColor: COL.gold,
-        backgroundColor: 'rgba(200,169,106,.08)', pointBackgroundColor: COL.gold, fill: true, borderWidth: 3, tension: .3, spanGaps: true },
+        backgroundColor: 'rgba(240,162,60,.08)', pointBackgroundColor: COL.gold, fill: true, borderWidth: 3, tension: .3, spanGaps: true },
       ...inv.brands.map((b, i) => ({
         label: b, data: inv.months.map(m => m.byBrand[b] ?? null),
-        borderColor: brandColors[i % brandColors.length], pointBackgroundColor: brandColors[i % brandColors.length],
+        borderColor: bc(b, i), pointBackgroundColor: bc(b, i),
         borderWidth: 1.5, tension: .3, spanGaps: true,
       })),
       { label: `업계 평균(${INV_BENCHMARK.toFixed(1)}회)`, data: inv.months.map(() => INV_BENCHMARK), borderColor: COL.green, pointRadius: 0, borderWidth: 2 },
@@ -412,6 +492,7 @@ function draw(s, inv) {
       type: 'line',
       data: { labels: inv.months.map(m => m.label), datasets: ds },
       options: {
+        aspectRatio: 2.1,
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.y == null ? ` ${c.dataset.label}  재고 없음` : ` ${c.dataset.label}  ${c.parsed.y.toFixed(2)}회` } } },
         scales: { x: { grid: { display: false } }, y: { min: 0, max: 3, ticks: { callback: v => v + '회' } } },
         layout: { padding: { right: 48 } },
@@ -424,14 +505,30 @@ function draw(s, inv) {
 }
 
 /* ================= 화면 ================= */
+const pct = (a, b) => (b ? (a - b) / Math.abs(b) * 100 : null);
+const Chg = ({ v }) => (v === null ? <>—</> : <span className={v >= 0 ? 'up' : 'down'}>{v >= 0 ? '▲+' : '▼'}{v.toFixed(1)}%</span>);
+
+/* 매출·순매출·인건비·경비·순익 5칸 (WEEKLY의 주계·누계) */
+function KpiRow({ data, sub }) {
+  return (
+    <div className="kpi">
+      {KPI.map(([l, k]) => (
+        <div className="k" key={k}>
+          <div className="l">{l}</div>
+          <div className={'v ' + (k === 'profit' ? (data[k] >= 0 ? 'up' : 'down') : '')}>{chun(data[k])}</div>
+          <div className="d">{sub ? sub(k) : ' '}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function App() {
   const [tab, setTab] = useState('summary');
   const [view, setView] = useState(null);
   const [inv, setInv] = useState(null);
   const [msg, setMsg] = useState('불러오는 중...');
-  const [offSales, setOffSales] = useState([]);
-  const [offNet, setOffNet] = useState([]);
-  const [invOff, setInvOff] = useState([]);
+  const [off, setOff] = useState({});   // 그래프별로 숨긴 항목 { 그래프 id: [이름, ...] }
   const charts = useRef([]);
 
   useEffect(() => {
@@ -442,7 +539,7 @@ function App() {
         const invData = await fetchInvData();
         if (!d) { setMsg("시트 변경 후 20분 내 자동 반영됩니다. 그래도 안 보이면 새로고침 해주세요."); return; }
         const s = summarize(d);
-        if (!s.months.length) { setMsg('표시할 실적이 없습니다.'); return; }
+        if (!s.months.length && !s.done.length) { setMsg('표시할 실적이 없습니다.'); return; }
         setInv(invData);
         setView(s);
       } catch (e) { setMsg('데이터를 읽지 못했습니다. 잠시 후 새로고침 해주세요.'); }
@@ -453,65 +550,70 @@ function App() {
     if (!view) return;
     charts.current.forEach(c => c.destroy());
     charts.current = draw(view, inv);
-    setOffSales([]);
-    setOffNet([]);
-    setInvOff([]);
+    setOff({});
     return () => charts.current.forEach(c => c.destroy());
   }, [view, inv]);
 
   useEffect(() => { charts.current.forEach(c => c.resize()); }, [tab]);
 
-  /* 사업아이템 추이 카드 범례 (매출·순매출 각각 독립) */
-  const toggleLine = (id, setOff) => n => {
+  /* 범례 버튼: 그래프마다 따로 켜고 끔 */
+  const toggle = (id, n) => {
     const ch = Chart.getChart(id); if (!ch) return;
     const i = ch.data.datasets.findIndex(d => d.label === n); if (i < 0) return;
     const visible = ch.isDatasetVisible(i);
     ch.setDatasetVisibility(i, !visible); ch.update();
-    setOff(prev => visible ? [...prev, n] : prev.filter(x => x !== n));
+    setOff(prev => ({ ...prev, [id]: visible ? [...(prev[id] || []), n] : (prev[id] || []).filter(x => x !== n) }));
   };
-  const showAllLine = (id, setOff) => () => {
+  const showAll = id => {
     const ch = Chart.getChart(id); if (!ch) return;
     ch.data.datasets.forEach((_, i) => ch.setDatasetVisibility(i, true)); ch.update();
-    setOff([]);
+    setOff(prev => ({ ...prev, [id]: [] }));
   };
-  const toggleSales = toggleLine('cUnitSales', setOffSales);
-  const showAllSales = showAllLine('cUnitSales', setOffSales);
-  const toggleNet = toggleLine('cUnitTrend', setOffNet);
-  const showAllNet = showAllLine('cUnitTrend', setOffNet);
+  const Legend = ({ id, names, colorFn }) => (
+    <>
+      <div className="lg">
+        <button className="all" onClick={() => showAll(id)}>전체</button>
+        {names.map(n => (
+          <button key={n} className={(off[id] || []).includes(n) ? 'off' : ''} onClick={() => toggle(id, n)}>
+            <i style={{ background: colorFn(n) }} />{n}
+          </button>
+        ))}
+      </div>
+      <div className="lghint">항목을 한 번 누르면 숨김 · 다시 누르면 표시 · 각 선은 실제 값 그대로(쌓지 않음)</div>
+    </>
+  );
 
-  const toggleInv = n => {
-    const ch = Chart.getChart('cInvByBrand'); if (!ch) return;
-    const i = ch.data.datasets.findIndex(d => d.label === n); if (i < 0) return;
-    const visible = ch.isDatasetVisible(i);
-    ch.setDatasetVisibility(i, !visible); ch.update();
-    setInvOff(prev => visible ? [...prev, n] : prev.filter(x => x !== n));
-  };
-  const showAllInv = () => {
-    const ch = Chart.getChart('cInvByBrand'); if (!ch) return;
-    ch.data.datasets.forEach((_, i) => ch.setDatasetVisibility(i, true)); ch.update();
-    setInvOff([]);
-  };
-
-  const cur = view?.months.at(-1), prev = view?.months.at(-2);
   const vis = t => (tab === t ? '' : 'hidden');
   const netTotal = m => m ? m.units.reduce((a, u) => a + u.net, 0) : 0;   // 도넛 아래 금액: 마이너스 포함 실제 순매출 합계
-  const range = m => m ? `${m.weeks[0].period.split('~')[0]} ~ ${m.weeks.at(-1).period.split('~')[1]}` : '';
+
+  /* SUMMARY: 최근 마감월 */
+  const cur = view?.months.at(-1);
+  const wCur = view?.wMonths.at(-1);   // BUSINESS 순매출 비중의 당월 (진행 중인 달 포함)
+  const mColor = n => colorOf(view.mNames, n);
+  const wColor = n => colorOf(view.unitNames, n);
+
+  /* WEEKLY: 주계 = 가장 최근 주차, 누계 = 그 주차가 속한 달의 주차만 합산 */
+  const lw = view?.done.at(-1), pw = view?.done.at(-2);
+  const cumWeeks = lw ? view.done.filter(w => w.month === lw.month) : [];
+  const cum = Object.fromEntries(KPI.map(([, k]) => [k, cumWeeks.reduce((a, w) => a + w[k], 0)]));
+
   const latestInv = inv && inv.months && inv.months.length ? inv.months.at(-1) : null;
   const invLegendItems = inv ? ['전체', ...inv.brands, `업계 평균(${INV_BENCHMARK.toFixed(1)}회)`] : [];
-  const invLegendColor = n => n.startsWith('업계 평균') ? COL.green : (INV_COLORS[n] || '#5b8def');
+  const invLegendColor = n => n.startsWith('업계 평균') ? COL.green : (INV_COLORS[n] || '#4aa3ff');
 
   return (
     <>
       <style>{CSS}</style>
       <header>
-        <div><div className="eb">WE GROUP</div><h1>Business Plan Summary</h1></div>
-        <div className="hr">
-          {view && view.t && <div className="stampTop">비즈니스 플랜 데이터 기준 {fmtT(view.t)}</div>}
+        <h1>Business Plan Summary</h1>
+        <div className="sub">WE GROUP · 단위 천원</div>
+        <div className="tabrow">
           <nav>
             {['summary', 'weekly', 'business'].map(t => (
               <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t.toUpperCase()}</button>
             ))}
           </nav>
+          {view && view.t && <div className="stampTop">비즈니스 플랜 데이터 기준 {fmtT(view.t)}</div>}
         </div>
       </header>
 
@@ -520,128 +622,232 @@ function App() {
 
         {view && (
           <>
+            {/* ===== SUMMARY: 「종합(월)」 마감월만 ===== */}
             <section className={vis('summary')}>
-              <div className="basis">
-                <b>{cur.label} 누계</b>
-                <span>
-                  {range(cur)} · 비용 입력 완료분 기준
-                  {view.pending.length > 0 && ` · ${view.pending.map(w => w.label).join(', ')} 비용 미입력 제외`}
-                </span>
-              </div>
-              <div className="kpi">
-                {KPI.map(([l, k]) => {
-                  const v = cur[k];
-                  const ca = v / cur.days, pa = prev ? prev[k] / prev.days : null;
-                  const ch = pa ? (ca - pa) / Math.abs(pa) * 100 : null;
-                  return (
-                    <div className="k" key={k}>
-                      <div className="l">{l}</div>
-                      <div className={'v ' + (k === 'profit' ? (v >= 0 ? 'up' : 'down') : '')}>{won(v)}</div>
-                      <div className="d">
-                        {ch === null ? '—' : <>전월 일평균 대비 <span className={ch >= 0 ? 'up' : 'down'}>{ch >= 0 ? '+' : ''}{ch.toFixed(1)}%</span></>}
+              {!cur ? (
+                <div className="center">「종합(월)」 시트 탭의 월 마감 자료가 아직 넘어오지 않았습니다. Apps Script에서 sendToFirestore를 한 번 실행해 주세요.</div>
+              ) : (
+                <>
+                  <div className="sec">회사 총계<span>월 마감 기준 · {view.months[0].label} ~ {cur.label}</span></div>
+                  <div className="grid">
+                    <div className="card wide">
+                      <Hd c="bl" i="cal">월별현황 <span>월 마감 기준 · 단위 천원 · 증감은 전월 대비</span></Hd>
+                      <div className="bd">
+                        <table className="mt">
+                          <thead>
+                            <tr>
+                              <th />
+                              {view.months.map(m => [<th key={m.label}>{m.label}</th>, <th key={m.label + 'c'} className="chg">증감</th>])}
+                              {view.openMonths.map(m => [<th key={m}>{m}월</th>, <th key={m + 'c'} className="chg">증감</th>])}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {KPI.map(([l, k]) => (
+                              <tr key={k}>
+                                <td>{l}</td>
+                                {view.months.map((m, i) => {
+                                  const c = i ? pct(m[k], view.months[i - 1][k]) : null;
+                                  return [
+                                    <td key={m.label} className={'amt ' + (k === 'profit' ? (m[k] >= 0 ? 'up' : 'down') : '')}><span>{chun(m[k])}</span></td>,
+                                    <td key={m.label + 'c'} className={'chg ' + (c === null ? 'none' : c >= 0 ? 'up' : 'down')}>
+                                      <span>{c === null ? '-' : <><b>{c >= 0 ? '▲' : '▼'}</b>{c >= 0 ? '+' : ''}{c.toFixed(1)}%</>}</span>
+                                    </td>,
+                                  ];
+                                })}
+                                {view.openMonths.map(m => [<td key={m} className="amt none"><span>-</span></td>, <td key={m + 'c'} className="chg none"><span>-</span></td>])}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-              <div className="grid">
-                <div className="card"><h2>손익 구성 <span>{cur.label} · 단위 만원</span></h2><canvas id="cMix" /></div>
-                <div className="card"><h2>월별 매출 · 순매출 · 비용 · 순익 <span>단위 만원</span></h2><canvas id="cMonthly" /></div>
-              </div>
-              <div className="grid">
-                <div className="card">
-                  <h2>월별 매출 · 순매출 추이 <span>단위 만원</span></h2>
-                  <canvas id="cMonthlyTrend" />
-                </div>
-              </div>
+                  </div>
+                  <div className="grid">
+                    <div className="card">
+                      <Hd c="or" i="bar">월별 매출 · 순매출 <span>단위 천원</span></Hd>
+                      <div className="bd"><canvas id="cMSales" /></div>
+                    </div>
+                    <div className="card">
+                      <Hd c="pu" i="coin">월별 인건비 · 경비 <span>단위 천원</span></Hd>
+                      <div className="bd"><canvas id="cMCost" /></div>
+                    </div>
+                    <div className="card">
+                      <Hd c="pk" i="updn">월별 순익 <span>단위 천원</span></Hd>
+                      <div className="bd"><canvas id="cMProfit" /></div>
+                    </div>
+                  </div>
+
+                  <div className="sec">사업아이템별<span>월 마감 기준 · 단위 천원</span></div>
+                  <div className="grid">
+                    <div className="card">
+                      <Hd c="or" i="line">아이템별 월 매출</Hd>
+                      <div className="bd"><Legend id="cUSales" names={view.mUnits.sales} colorFn={mColor} /><canvas id="cUSales" /></div>
+                    </div>
+                    <div className="card">
+                      <Hd c="or" i="line">아이템별 월 순매출</Hd>
+                      <div className="bd"><Legend id="cUNet" names={view.mUnits.net} colorFn={mColor} /><canvas id="cUNet" /></div>
+                    </div>
+                    <div className="card">
+                      <Hd c="pu" i="line">아이템별 월 비용 <span>인건비 + 경비</span></Hd>
+                      <div className="bd"><Legend id="cUCost" names={view.mUnits.cost} colorFn={mColor} /><canvas id="cUCost" /></div>
+                    </div>
+                    <div className="card">
+                      <Hd c="pk" i="line">아이템별 월 순익</Hd>
+                      <div className="bd"><Legend id="cUProfit" names={view.mUnits.profit} colorFn={mColor} /><canvas id="cUProfit" /></div>
+                    </div>
+                    <div className="card">
+                      <Hd c="tl" i="pie">순매출 비중</Hd>
+                      <div className="bd">
+                        <div className="pies">
+                          {view.prevCum && (
+                            <div>
+                              <h3>전월누계</h3>
+                              <canvas id="cPiePrev" />
+                              <p>{`${view.prevCum.range} · ${chun(netTotal(view.prevCum))}`}</p>
+                            </div>
+                          )}
+                          <div>
+                            <h3>{cur.label}</h3>
+                            <canvas id="cPieCur" />
+                            <p>{`${cur.label} · ${chun(netTotal(cur))}`}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
             </section>
 
+            {/* ===== WEEKLY: 「종합(주)」 주차 ===== */}
             <section className={vis('weekly')}>
-              <div className="grid">
-                <div className="card">
-                  <h2>매출 및 순매출</h2><canvas id="cSales" />
-                  <div className="hint">점선 — 최근 30일(달력일) 일평균 매출·순매출 이동평균. 위로 향하면 최근 한 달 흐름이 좋아지는 중, 아래로 향하면 나빠지는 중</div>
-                </div>
-                <div className="card">
-                  <h2>주차별 비용</h2><canvas id="cCost" />
-                  <div className="hint">점선(4주 이동평균) — 최근 4주 비용 평균, 내려가면 비용 수준 감소</div>
-                </div>
-                <div className="card">
-                  <h2>주차별 순익</h2><canvas id="cProfit" />
-                  <div className="hint">점선 — 최근 30일(달력일) 일평균 순익 이동평균. 위로 향하면 최근 한 달 흐름이 개선 중, 아래로 향하면 악화 중</div>
-                </div>
-                <div className="card"><h2>비용 커버율 <span>순매출 ÷ 총비용</span></h2><canvas id="cCover" /></div>
-              </div>
+              {!lw ? (
+                <div className="center">표시할 주차 실적이 없습니다.</div>
+              ) : (
+                <>
+                  <div className="grid">
+                    <div className="card wide">
+                      <Hd c="bl" i="cal">주계 — {lw.label}
+                        <span>
+                          {lw.period}{pw ? ' · 전주 대비' : ''} · 비용 입력 완료분 기준
+                          {view.pending.length > 0 && ` · ${view.pending.map(w => w.label).join(', ')} 비용 미입력 제외`}
+                        </span>
+                      </Hd>
+                      <div className="bd">
+                        <KpiRow data={lw} sub={pw ? k => <Chg v={pct(lw[k], pw[k])} /> : null} />
+                      </div>
+                    </div>
+                    <div className="card wide">
+                      <Hd c="tl" i="cal">누계 — {lw.month}월
+                        <span>{cumWeeks[0].label} ~ {lw.label} · {cumWeeks[0].period.split('~')[0]} ~ {lw.period.split('~')[1]}</span>
+                      </Hd>
+                      <div className="bd">
+                        <KpiRow data={cum} sub={() => `${cumWeeks.length}개 주차 합계`} />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid">
+                    <div className="card">
+                      <Hd c="bl" i="bar">매출 및 순매출 <span>단위 천원</span></Hd>
+                      <div className="bd">
+                        <canvas id="cSales" />
+                        <div className="hint">점선 — 최근 30일(달력일) 일평균 매출·순매출 이동평균. 위로 향하면 최근 한 달 흐름이 좋아지는 중, 아래로 향하면 나빠지는 중</div>
+                      </div>
+                    </div>
+                    <div className="card">
+                      <Hd c="or" i="coin">주차별 비용 <span>단위 천원</span></Hd>
+                      <div className="bd">
+                        <canvas id="cCost" />
+                        <div className="hint">점선(4주 이동평균) — 최근 4주 비용 평균, 내려가면 비용 수준 감소</div>
+                      </div>
+                    </div>
+                    <div className="card">
+                      <Hd c="pk" i="updn">주차별 순익 <span>단위 천원</span></Hd>
+                      <div className="bd">
+                        <canvas id="cProfit" />
+                        <div className="hint">점선 — 최근 30일(달력일) 일평균 순익 이동평균. 위로 향하면 최근 한 달 흐름이 개선 중, 아래로 향하면 악화 중</div>
+                      </div>
+                    </div>
+                    <div className="card">
+                      <Hd c="tl" i="pct">비용 커버율 <span>순매출 ÷ 총비용</span></Hd>
+                      <div className="bd"><canvas id="cCover" /></div>
+                    </div>
+                  </div>
+                </>
+              )}
             </section>
 
+            {/* ===== BUSINESS: 2열 — 매출·순매출 / 순익·비용 커버율 / 순매출 비중·재고자산 회전율 ===== */}
             <section className={vis('business')}>
               <div className="grid">
-                <div className="card"><h2>사업아이템별 손익</h2><canvas id="cUnitPL" /></div>
-                <div className="card"><h2>순매출 비중</h2>
-                  <div className="pies">
-                    {view.prevCum && (
-                      <div>
-                        <h3>전월누계</h3>
-                        <canvas id="cPiePrev" />
-                        <p>{`${view.prevCum.range} · ${won(netTotal(view.prevCum))}`}</p>
-                      </div>
+                <div className="card">
+                  <Hd c="bl" i="line">사업아이템별 주차 매출 추이 <span>단위 천원</span></Hd>
+                  <div className="bd">
+                    {view.salesUnits.length > 0 ? (
+                      <><Legend id="cUnitSales" names={view.salesUnits} colorFn={wColor} /><canvas id="cUnitSales" /></>
+                    ) : (
+                      <div className="center" style={{ padding: '60px 0' }}>사업아이템별 매출 데이터가 아직 반영되지 않았습니다. 시트를 한 번 수정하면 반영됩니다.</div>
                     )}
-                    <div>
-                      <h3>{cur.label}</h3>
-                      <canvas id="cPieCur" />
-                      <p>{`${cur.label} · ${won(netTotal(cur))}`}</p>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <Hd c="or" i="line">사업아이템별 주차 순매출 추이 <span>단위 천원</span></Hd>
+                  <div className="bd"><Legend id="cUnitTrend" names={view.trendUnits} colorFn={wColor} /><canvas id="cUnitTrend" /></div>
+                </div>
+
+                <div className="card">
+                  <Hd c="pk" i="updn">사업아이템별 주차 순익 추이 <span>단위 천원</span></Hd>
+                  <div className="bd"><Legend id="cUnitProfit" names={view.profitUnits} colorFn={wColor} /><canvas id="cUnitProfit" /></div>
+                </div>
+
+                <div className="card">
+                  <Hd c="tl" i="pct">사업아이템별 주차 비용 커버율 <span>순매출 ÷ (인건비 + 경비)</span></Hd>
+                  <div className="bd"><Legend id="cUnitCover" names={view.trendUnits} colorFn={wColor} /><canvas id="cUnitCover" /></div>
+                </div>
+
+                <div className="card">
+                  <Hd c="tl" i="pie">순매출 비중 <span>단위 천원</span></Hd>
+                  <div className="bd">
+                    <div className="pies">
+                      {view.bPrevCum && (
+                        <div>
+                          <h3>전월누계</h3>
+                          <canvas id="cBPiePrev" />
+                          <p>{`${view.bPrevCum.range} · ${chun(netTotal(view.bPrevCum))}`}</p>
+                        </div>
+                      )}
+                      {wCur && (
+                        <div>
+                          <h3>{wCur.label}</h3>
+                          <canvas id="cBPieCur" />
+                          <p>{`${wCur.label} · ${chun(netTotal(wCur))}`}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
-                </div>
-
-                <div className="card">
-                  <h2>사업아이템별 주차 매출 추이 <span>단위 만원</span></h2>
-                  {view.salesUnits.length > 0 ? (
-                    <>
-                      <div className="lg">
-                        <button className="all" onClick={showAllSales}>전체</button>
-                        {view.salesUnits.map(n => (
-                          <button key={n} className={offSales.includes(n) ? 'off' : ''} onClick={() => toggleSales(n)}>
-                            <i style={{ background: colorOf(view.unitNames, n) }} />{n}
-                          </button>
-                        ))}
-                      </div>
-                      <div className="lghint">항목을 한 번 누르면 숨김 · 다시 누르면 표시 · 각 선은 실제 값 그대로(쌓지 않음)</div>
-                      <canvas id="cUnitSales" />
-                    </>
-                  ) : (
-                    <div className="center" style={{ padding: '60px 0' }}>사업아이템별 매출 데이터가 아직 반영되지 않았습니다. 시트를 한 번 수정하면 반영됩니다.</div>
-                  )}
-                </div>
-
-                <div className="card">
-                  <h2>사업아이템별 주차 순매출 추이 <span>단위 만원</span></h2>
-                  <div className="lg">
-                    <button className="all" onClick={showAllNet}>전체</button>
-                    {view.trendUnits.map(n => (
-                      <button key={n} className={offNet.includes(n) ? 'off' : ''} onClick={() => toggleNet(n)}>
-                        <i style={{ background: colorOf(view.unitNames, n) }} />{n}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="lghint">항목을 한 번 누르면 숨김 · 다시 누르면 표시 · 각 선은 실제 값 그대로(쌓지 않음)</div>
-                  <canvas id="cUnitTrend" />
                 </div>
 
                 {latestInv && (
-                  <div className="card wide">
-                    <h2><span className="invbig">{latestInv.turnover != null ? latestInv.turnover.toFixed(1) + '회' : '—'}</span>재고자산 회전율 — 브랜드별 <span>와치베이(구매일 기준) · 업계 평균 {INV_BENCHMARK.toFixed(1)}회</span></h2>
-                    <div className="lg">
-                      <button className="all" onClick={showAllInv}>전체</button>
-                      {invLegendItems.map(n => (
-                        <button key={n} className={invOff.includes(n) ? 'off' : ''} onClick={() => toggleInv(n)}>
-                          <i style={{ background: invLegendColor(n) }} />{n}
-                        </button>
-                      ))}
+                  <div className="card">
+                    <Hd c="tl" i="turn">
+                      <b className="invbig">{latestInv.turnover != null ? latestInv.turnover.toFixed(1) + '회' : '—'}</b>
+                      재고자산 회전율 — 브랜드별
+                      <span>와치베이(구매일 기준) · 업계 평균 {INV_BENCHMARK.toFixed(1)}회</span>
+                    </Hd>
+                    <div className="bd">
+                      <div className="lg">
+                        <button className="all" onClick={() => showAll('cInvByBrand')}>전체</button>
+                        {invLegendItems.map(n => (
+                          <button key={n} className={(off.cInvByBrand || []).includes(n) ? 'off' : ''} onClick={() => toggle('cInvByBrand', n)}>
+                            <i style={{ background: invLegendColor(n) }} />{n}
+                          </button>
+                        ))}
+                      </div>
+                      <canvas id="cInvByBrand" />
+                      <div className="invnote">재고자산 회전율은 지금 보유한 재고가 전부 팔리는 데 걸리는 기간을 뜻합니다. 연 1회전이면 재고 전체가 소진되는 데 약 1년, 연 2회전이면 약 6개월이 걸린다는 의미입니다. 숫자가 높을수록 재고가 빠르게 소진된다는 의미입니다. 보유 재고가 없는 구간은 선이 끊겨 표시됩니다.</div>
+                      {inv.t && <div className="stampInv">재고 수불부 데이터 기준 {fmtT(inv.t)}</div>}
                     </div>
-                    <canvas id="cInvByBrand" />
-                    <div className="invnote">재고자산 회전율은 지금 보유한 재고가 전부 팔리는 데 걸리는 기간을 뜻합니다. 연 1회전이면 재고 전체가 소진되는 데 약 1년, 연 2회전이면 약 6개월이 걸린다는 의미입니다. 숫자가 높을수록 재고가 빠르게 소진된다는 의미입니다. 보유 재고가 없는 구간은 선이 끊겨 표시됩니다.</div>
-                    {inv.t && <div className="stampInv">재고 수불부 데이터 기준 {fmtT(inv.t)}</div>}
                   </div>
                 )}
               </div>
