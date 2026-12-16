@@ -71,6 +71,15 @@ main{max-width:1270px;margin:0 auto;padding:15px 22px 28px}
 .pies p{color:var(--sub);margin:6px 0 0;font-size:11px}
 .stampInv{color:var(--mute);text-align:right;font-size:10.5px;margin-top:6px}
 .invbig{font-size:12px;font-weight:900}
+.st{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px}
+.st th,.st td{padding:7px 6px;border-bottom:1px solid var(--row);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.st th{color:var(--sub);font-size:12px}
+.st th:first-child,.st td:first-child{text-align:left;width:34%}
+.st td:first-child i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.st tr.tot td{border-bottom:0;color:var(--sub)}
+.st .none{color:var(--mute)}
+.st .chg b{font-size:9.5px;margin-right:3px}
+.sthint{color:var(--mute);font-size:10.5px;text-align:right;margin-top:8px}
 .invnote{color:var(--mute);font-size:10.5px;margin-top:6px;line-height:1.45}
 @media(max-width:1000px){.mt th,.mt td{font-size:11px;padding:7px 0}.mt td:first-child,.mt th:first-child{width:46px}.mt .chg{width:66px}.mt .amt span{width:56px}.mt .chg span{width:60px}.mt .chg b{font-size:9px;margin-right:2px}.grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}.k{border-right:0;padding:6px 8px}h1{font-size:24px}}
 `;
@@ -527,6 +536,51 @@ function KpiRow({ data, sub }) {
   );
 }
 
+/* 순매출 비중 Ⅱ — 사업아이템별 비중(전월누계 vs 당월)과 증감(%p)
+   비중은 도넛과 같은 기준: 순매출이 플러스인 아이템끼리의 비중 */
+function shareMap(m) {
+  if (!m) return {};
+  const pos = m.units.filter(u => u.net > 0);
+  const tot = pos.reduce((a, u) => a + u.net, 0);
+  return tot ? Object.fromEntries(pos.map(u => [u.name, u.net / tot * 100])) : {};
+}
+function ShareTable({ prev, cur, prevLabel, curLabel, colorFn }) {
+  const p = shareMap(prev), c = shareMap(cur);
+  const names = [...new Set([...Object.keys(p), ...Object.keys(c)])]
+    .sort((a, b) => ((c[b] ?? p[b] ?? 0) - (c[a] ?? p[a] ?? 0)));
+  const hasCur = Object.keys(c).length > 0, hasPrev = Object.keys(p).length > 0;
+  const f = v => (v == null ? '-' : v.toFixed(1) + '%');
+  return (
+    <>
+      <table className="st">
+        <thead>
+          <tr><th>사업아이템</th><th>{prevLabel}</th><th>{curLabel}</th><th>증감</th></tr>
+        </thead>
+        <tbody>
+          {names.map(n => {
+            const pv = hasPrev ? (p[n] ?? 0) : null, cv = hasCur ? (c[n] ?? 0) : null;
+            const d = pv != null && cv != null ? cv - pv : null;
+            return (
+              <tr key={n}>
+                <td><i style={{ background: colorFn(n) }} />{n}</td>
+                <td className={pv == null ? 'none' : ''}>{f(pv)}</td>
+                <td className={cv == null ? 'none' : ''}>{f(cv)}</td>
+                <td className={'chg ' + (d == null || Math.abs(d) < 0.05 ? 'none' : d > 0 ? 'up' : 'down')}>
+                  {d == null ? '-' : Math.abs(d) < 0.05 ? '0.0%p' : <><b>{d > 0 ? '▲' : '▼'}</b>{d > 0 ? '+' : ''}{d.toFixed(1)}%p</>}
+                </td>
+              </tr>
+            );
+          })}
+          <tr className="tot">
+            <td>합계</td><td>{hasPrev ? '100.0%' : '-'}</td><td>{hasCur ? '100.0%' : '-'}</td><td />
+          </tr>
+        </tbody>
+      </table>
+      <div className="sthint">증감은 {prevLabel} 대비 비중 차이(%p) · 순매출이 마이너스인 아이템은 비중에서 제외{!hasCur && ` · ${curLabel} 순매출 미입력`}</div>
+    </>
+  );
+}
+
 function App() {
   const [tab, setTab] = useState('summary');
   const [view, setView] = useState(null);
@@ -614,7 +668,7 @@ function App() {
         <div className="tabrow">
           <nav>
             {['summary', 'weekly', 'business'].map(t => (
-              <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t.toUpperCase()}</button>
+              <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'summary' ? 'MONTH' : t.toUpperCase()}</button>
             ))}
           </nav>
           {view && view.t && <div className="stampTop">비즈니스 플랜 데이터 기준 {fmtT(view.t)}</div>}
@@ -718,6 +772,12 @@ function App() {
                         </div>
                       </div>
                     </div>
+                    <div className="card">
+                      <Hd c="tl" i="pct">순매출 비중 Ⅱ <span>사업아이템별 비중 증감</span></Hd>
+                      <div className="bd">
+                        <ShareTable prev={view.prevCum} cur={cur} prevLabel={view.prevCum ? `전월누계(${view.prevCum.range})` : '전월누계'} curLabel={cur.label} colorFn={mColor} />
+                      </div>
+                    </div>
                   </div>
                 </>
               )}
@@ -781,7 +841,7 @@ function App() {
               )}
             </section>
 
-            {/* ===== BUSINESS: 2열 — 매출·순매출 / 순익·비용 커버율 / 순매출 비중·재고자산 회전율 ===== */}
+            {/* ===== BUSINESS: 2열 — 매출·순매출 / 순익·비용 커버율 / 순매출 비중·비중 Ⅱ / 재고자산 회전율 ===== */}
             <section className={vis('business')}>
               <div className="grid">
                 <div className="card">
@@ -829,6 +889,13 @@ function App() {
                         </div>
                       )}
                     </div>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <Hd c="tl" i="pct">순매출 비중 Ⅱ <span>사업아이템별 비중 증감</span></Hd>
+                  <div className="bd">
+                    <ShareTable prev={view.bPrevCum} cur={wCur} prevLabel={view.bPrevCum ? `전월누계(${view.bPrevCum.range})` : '전월누계'} curLabel={wCur ? wCur.label : '당월'} colorFn={wColor} />
                   </div>
                 </div>
 
