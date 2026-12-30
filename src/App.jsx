@@ -116,6 +116,9 @@ const FS_URL = 'https://firestore.googleapis.com/v1/projects/biz-plan-1022/datab
 const FS_URL_INV = 'https://firestore.googleapis.com/v1/projects/biz-plan-1022/databases/(default)/documents/inv/latest';
 const INV_BENCHMARK = 2.0;
 const INV_COLORS = { 전체: '#f0a23c', CIGA: '#4aa3ff', AIRAIN: '#ff5252', SHER: '#2ee66b', Blackout: '#9d7bff', '업계 평균': '#2ee66b' };
+/* 위에 없는 새 브랜드는 아래 색을 차례로 사용 */
+const INV_EXTRA = ['#3fd0e0', '#ff7eb6', '#b6d94c', '#d0a070'];
+const invColor = (b, brands) => INV_COLORS[b] || INV_EXTRA[brands.filter(x => !INV_COLORS[x]).indexOf(b) % INV_EXTRA.length];
 
 /* 막대 위 금액 표시 */
 const valueLabels = {
@@ -490,8 +493,7 @@ function draw(s, inv) {
 
   // BUSINESS 탭 — 재고자산 회전율 (Chart.js 기본 범례 끔 — 범례는 아래 HTML 버튼으로 별도 렌더링)
   if (inv && inv.months && inv.months.length) {
-    const brandColors = ['#4aa3ff', '#ff5252', '#2ee66b', '#9d7bff', '#ffb86b'];
-    const bc = (b, i) => INV_COLORS[b] || brandColors[i % brandColors.length];
+    const bc = b => invColor(b, inv.brands);
     const ds = [
       { label: '전체', data: inv.months.map(m => m.turnover), borderColor: COL.gold,
         backgroundColor: 'rgba(240,162,60,.08)', pointBackgroundColor: COL.gold, fill: true, borderWidth: 3, tension: .3, spanGaps: true },
@@ -657,7 +659,7 @@ function App() {
 
   const latestInv = inv && inv.months && inv.months.length ? inv.months.at(-1) : null;
   const invLegendItems = inv ? ['전체', ...inv.brands, `업계 평균(${INV_BENCHMARK.toFixed(1)}회)`] : [];
-  const invLegendColor = n => n.startsWith('업계 평균') ? COL.green : (INV_COLORS[n] || '#4aa3ff');
+  const invLegendColor = n => n.startsWith('업계 평균') ? COL.green : invColor(n, inv.brands);
 
   return (
     <>
